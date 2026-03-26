@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCBA Workflow Board</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='workflow.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">Factory Workflow</p>
+                <h1>PCBA staged approvals</h1>
+                <p class="subtitle">Shared live checklist for production teams with QA password approval between sections.</p>
+            </div>
+            <div class="hero-card">
+                <p class="hero-card-label">How it works</p>
+                <p>Complete every task in a section, notify QA, approve with password, then unlock the next section.</p>
+            </div>
+        </header>
+
+        <main class="layout">
+            <section class="panel form-panel">
+                <div class="panel-head">
+                    <h2>Create job</h2>
+                    <button id="create-demo-job" class="secondary-btn" type="button">Create demo</button>
+                </div>
+
+                <form id="job-form" class="job-form">
+                    <label>
+                        <span>Job number</span>
+                        <input id="job-number" name="job_number" type="text" placeholder="e.g. JOB-24031" required>
+                    </label>
+                    <label>
+                        <span>Product name</span>
+                        <input id="product-name" name="product_name" type="text" placeholder="e.g. Control Board Rev B" required>
+                    </label>
+                    <label>
+                        <span>Customer</span>
+                        <input id="customer-name" name="customer_name" type="text" placeholder="Optional">
+                    </label>
+                    <label>
+                        <span>Job creation password</span>
+                        <input id="create-password" name="create_password" type="password" placeholder="Required to create job" required>
+                    </label>
+                    <button class="primary-btn" type="submit">Create workflow</button>
+                </form>
+
+                <div class="identity-block">
+                    <label>
+                        <span>Your name for ticking tasks</span>
+                        <input id="operator-name" type="text" placeholder="Operator / engineer name">
+                    </label>
+                    <p class="hint">Every completed task records who marked it and when.</p>
+                </div>
+            </section>
+
+            <section class="panel approvals-panel">
+                <div class="panel-head">
+                    <h2>Pending QA approvals</h2>
+                    <button id="refresh-button" class="secondary-btn" type="button">Refresh</button>
+                </div>
+                <div id="approval-queue" class="approval-queue empty-state">No sections waiting for QA.</div>
+                <p class="hint">Email alerts are sent when SMTP is configured on the server.</p>
+            </section>
+        </main>
+
+        <section class="jobs-section">
+            <div class="section-head">
+                <h2>Active jobs</h2>
+                <p>Everyone sees the same live status board on phone or desktop.</p>
+            </div>
+            <div id="jobs-container" class="jobs-grid"></div>
+        </section>
+    </div>
+
+    <dialog id="approval-dialog" class="approval-dialog">
+        <form id="approval-form" method="dialog">
+            <h3>QA approval</h3>
+            <p id="approval-target"></p>
+            <label>
+                <span>QA engineer name</span>
+                <input id="qa-name" type="text" required>
+            </label>
+            <label>
+                <span>Approval password</span>
+                <input id="qa-password" type="password" required>
+            </label>
+            <menu>
+                <button class="secondary-btn" value="cancel" type="button" id="cancel-approval">Cancel</button>
+                <button class="primary-btn" value="confirm" type="submit">Approve</button>
+            </menu>
+        </form>
+    </dialog>
+
+    <template id="job-template">
+        <article class="job-card">
+            <div class="job-card-head">
+                <div>
+                    <p class="job-number"></p>
+                    <h3 class="job-product"></h3>
+                    <p class="job-customer"></p>
+                </div>
+                <div class="job-actions">
+                    <div class="progress-badge"></div>
+                    <button class="danger-btn delete-job-btn" type="button">Delete completed job</button>
+                </div>
+            </div>
+
+            <div class="sections"></div>
+
+            <div class="event-log-wrap">
+                <h4>Recent activity</h4>
+                <ul class="event-log"></ul>
+            </div>
+        </article>
+    </template>
+
+    <template id="section-template">
+        <section class="workflow-section">
+            <div class="workflow-section-head">
+                <div>
+                    <p class="section-index"></p>
+                    <h4 class="section-title"></h4>
+                </div>
+                <div class="section-status"></div>
+            </div>
+            <ul class="task-list"></ul>
+            <div class="section-footer">
+                <p class="section-meta"></p>
+                <button class="approve-btn" type="button">Approve section</button>
+            </div>
+        </section>
+    </template>
+
+    <template id="task-template">
+        <li class="task-item">
+            <label>
+                <input class="task-checkbox" type="checkbox">
+                <span class="task-name"></span>
+            </label>
+            <span class="task-meta"></span>
+        </li>
+    </template>
+
+    <script src="{{ url_for('static', filename='workflow.js') }}" defer></script>
+</body>
+</html>
